@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PassForge — Password Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated Ambient Scene -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="glass-card" aria-label="Password Generator">
+    <!-- Header -->
+    <header class="card-header-area">
+      <div class="brand-badge" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="card-title">Password Generator</h1>
+        <p class="card-subtitle">Cryptographically secure &amp; instant strength analysis</p>
+      </div>
+    </header>
+
+    <!-- Password Output & Actions -->
+    <div class="output-box">
+      <div
+        id="passwordOutput"
+        class="password-display"
+        role="textbox"
+        aria-readonly="true"
+        aria-label="Generated password"
+        tabindex="0"
+        title="Click to copy password"
+      ></div>
+
+      <div class="output-actions">
+        <button
+          class="btn-icon"
+          type="button"
+          id="refreshBtn"
+          title="Regenerate password"
+          aria-label="Regenerate password"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+        </button>
+
+        <button
+          class="btn-copy"
+          type="button"
+          id="copyBtn"
+          title="Copy to clipboard"
+          aria-label="Copy password to clipboard"
+        >
+          <svg id="copyIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <span id="copyLabel">Copy</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Strength & Entropy Meter -->
+    <section class="strength-section" id="strengthSection" data-level="4" aria-live="polite">
+      <div class="strength-meta">
+        <div class="strength-label-wrap">
+          <span>Strength:</span>
+          <span class="strength-badge" id="strengthBadge">Very Strong</span>
+        </div>
+        <span class="entropy-text" id="entropyText">105 bits</span>
+      </div>
+      <div class="strength-bars" aria-hidden="true">
+        <div class="strength-segment active"></div>
+        <div class="strength-segment active"></div>
+        <div class="strength-segment active"></div>
+        <div class="strength-segment active"></div>
+      </div>
+    </section>
+
+    <!-- Length Controls -->
+    <section class="control-panel">
+      <div class="length-header">
+        <label for="lengthRange" class="section-label">Password Length</label>
+        <div class="length-right">
+          <div class="preset-pills" role="group" aria-label="Length presets">
+            <button type="button" class="preset-pill" data-length="12">12</button>
+            <button type="button" class="preset-pill active" data-length="16">16</button>
+            <button type="button" class="preset-pill" data-length="24">24</button>
+            <button type="button" class="preset-pill" data-length="32">32</button>
+          </div>
+          <span id="lengthDisplay" class="length-value-pill">16</span>
+        </div>
+      </div>
+
+      <input
+        type="range"
+        class="custom-range"
+        id="lengthRange"
+        min="6"
+        max="64"
+        value="16"
+      />
+      <div class="range-bounds" aria-hidden="true">
+        <span>6</span>
+        <span>64</span>
+      </div>
+    </section>
+
+    <!-- Character Set Cards -->
+    <section class="options-grid" aria-label="Character sets">
+      <label class="option-card active" for="uppercaseSwitch">
+        <div class="option-info">
+          <span class="option-title">Uppercase</span>
+          <span class="option-sample">A – Z</span>
+        </div>
+        <input class="toggle-input charset-toggle" type="checkbox" id="uppercaseSwitch" checked />
+        <span class="toggle-track" aria-hidden="true"></span>
+      </label>
+
+      <label class="option-card active" for="lowercaseSwitch">
+        <div class="option-info">
+          <span class="option-title">Lowercase</span>
+          <span class="option-sample">a – z</span>
+        </div>
+        <input class="toggle-input charset-toggle" type="checkbox" id="lowercaseSwitch" checked />
+        <span class="toggle-track" aria-hidden="true"></span>
+      </label>
+
+      <label class="option-card active" for="numbersSwitch">
+        <div class="option-info">
+          <span class="option-title">Numbers</span>
+          <span class="option-sample">0 – 9</span>
+        </div>
+        <input class="toggle-input charset-toggle" type="checkbox" id="numbersSwitch" checked />
+        <span class="toggle-track" aria-hidden="true"></span>
+      </label>
+
+      <label class="option-card active" for="symbolsSwitch">
+        <div class="option-info">
+          <span class="option-title">Symbols</span>
+          <span class="option-sample">!@#$%^&amp;*</span>
+        </div>
+        <input class="toggle-input charset-toggle" type="checkbox" id="symbolsSwitch" checked />
+        <span class="toggle-track" aria-hidden="true"></span>
+      </label>
+    </section>
+
+    <!-- Exclude Ambiguous Toggle -->
+    <label class="extra-option" for="ambiguousSwitch">
+      <div class="extra-option-text">
+        <span class="extra-option-title">Exclude ambiguous characters</span>
+        <span class="extra-option-desc">Omits O, 0, I, l, 1 for easier reading</span>
+      </div>
+      <input class="toggle-input" type="checkbox" id="ambiguousSwitch" />
+      <span class="toggle-track" aria-hidden="true"></span>
+    </label>
+
+    <!-- Inline Validation Toast -->
+    <div id="statusToast" class="status-toast" role="alert"></div>
+
+    <!-- Primary CTA -->
+    <button class="btn-generate" type="button" id="generateBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+      </svg>
+      <span>Generate Password</span>
+    </button>
+
+    <p class="card-footer-hint">
+      Shortcut: <span class="kbd-hint">G</span> to generate &middot; <span class="kbd-hint">C</span> to copy
+    </p>
+  </main>
+
+  <script>
+    const CHAR_SETS = {
+      uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+      lowercase: 'abcdefghijklmnopqrstuvwxyz',
+      numbers: '0123456789',
+      symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?'
+    };
+
+    const AMBIGUOUS_CHARS = new Set(['O', '0', 'I', 'l', '1']);
+
+    const COPY_SVG = `
+      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    `;
+    const CHECK_SVG = `<path d="M20 6 9 17l-5-5" />`;
+
+    // DOM Elements
+    const outputDisplay = document.getElementById('passwordOutput');
+    const lengthRange = document.getElementById('lengthRange');
+    const lengthDisplay = document.getElementById('lengthDisplay');
+    const presetPills = document.querySelectorAll('.preset-pill');
+    const charsetToggles = Array.from(document.querySelectorAll('.charset-toggle'));
+    const ambiguousSwitch = document.getElementById('ambiguousSwitch');
+    const generateBtn = document.getElementById('generateBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyIcon = document.getElementById('copyIcon');
+    const copyLabel = document.getElementById('copyLabel');
+    const strengthSection = document.getElementById('strengthSection');
+    const strengthBadge = document.getElementById('strengthBadge');
+    const entropyText = document.getElementById('entropyText');
+    const strengthSegments = document.querySelectorAll('.strength-segment');
+    const statusToast = document.getElementById('statusToast');
+
+    const toggleMap = {
+      uppercase: document.getElementById('uppercaseSwitch'),
+      lowercase: document.getElementById('lowercaseSwitch'),
+      numbers: document.getElementById('numbersSwitch'),
+      symbols: document.getElementById('symbolsSwitch')
+    };
+
+    let currentPassword = '';
+    let copyTimer = null;
+    let toastTimer = null;
+    let scrambleFrame = null;
+
+    // Cryptographically secure random integer in [0, max) without modulo bias
+    function secureRandomInt(max) {
+      const array = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / max) * max;
+      let rand;
+      do {
+        window.crypto.getRandomValues(array);
+        rand = array[0];
+      } while (rand >= limit);
+      return rand % max;
+    }
+
+    function showToast(message) {
+      statusToast.textContent = message;
+      statusToast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        statusToast.classList.remove('visible');
+      }, 2400);
+    }
+
+    function syncRangeVisuals() {
+      const min = Number(lengthRange.min);
+      const max = Number(lengthRange.max);
+      const val = Number(lengthRange.value);
+      const percent = ((val - min) / (max - min)) * 100;
+
+      lengthRange.style.setProperty('--progress', `${percent}%`);
+      lengthDisplay.textContent = val;
+
+      presetPills.forEach((pill) => {
+        pill.classList.toggle('active', Number(pill.dataset.length) === val);
+      });
+    }
+
+    function syncOptionCardStates() {
+      charsetToggles.forEach((toggle) => {
+        const card = toggle.closest('.option-card');
+        if (card) card.classList.toggle('active', toggle.checked);
+      });
+    }
+
+    function getActiveSets() {
+      const excludeAmbiguous = ambiguousSwitch.checked;
+      const selectedSets = [];
+      let allowedChars = '';
+
+      Object.entries(toggleMap).forEach(([key, checkbox]) => {
+        if (!checkbox.checked) return;
+        let chars = CHAR_SETS[key];
+        if (excludeAmbiguous) {
+          chars = [...chars].filter((ch) => !AMBIGUOUS_CHARS.has(ch)).join('');
+        }
+        if (chars.length > 0) {
+          selectedSets.push(chars);
+          allowedChars += chars;
+        }
+      });
+
+      return { selectedSets, allowedChars };
+    }
+
+    function updateStrengthMeter(length, poolSize) {
+      const entropy = poolSize > 0 ? Math.round(length * Math.log2(poolSize)) : 0;
+      entropyText.textContent = `${entropy} bits`;
+
+      let level = 1;
+      let label = 'Weak';
+
+      if (entropy >= 90 && length >= 12) {
+        level = 4;
+        label = 'Very Strong';
+      } else if (entropy >= 64) {
+        level = 3;
+        label = 'Strong';
+      } else if (entropy >= 42) {
+        level = 2;
+        label = 'Fair';
+      }
+
+      strengthSection.dataset.level = String(level);
+      strengthBadge.textContent = label;
+      strengthSegments.forEach((seg, idx) => {
+        seg.classList.toggle('active', idx < level);
+      });
+    }
+
+    function getCharClass(ch) {
+      if (/[0-9]/.test(ch)) return 'char-number';
+      if (/[a-zA-Z]/.test(ch)) return 'char-letter';
+      return 'char-symbol';
+    }
+
+    function renderColoredPassword(text) {
+      const frag = document.createDocumentFragment();
+      for (const ch of text) {
+        const span = document.createElement('span');
+        span.className = getCharClass(ch);
+        span.textContent = ch;
+        frag.appendChild(span);
+      }
+      outputDisplay.replaceChildren(frag);
+    }
+
+    function animatePasswordReveal(targetPassword, pool) {
+      cancelAnimationFrame(scrambleFrame);
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced || !pool) {
+        renderColoredPassword(targetPassword);
+        return;
+      }
+
+      const duration = 220;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const lockedCount = Math.floor(progress * targetPassword.length);
+
+        let frameText = '';
+        for (let i = 0; i < targetPassword.length; i++) {
+          frameText += i < lockedCount
+            ? targetPassword[i]
+            : pool[secureRandomInt(pool.length)];
+        }
+
+        renderColoredPassword(frameText);
+
+        if (progress < 1) {
+          scrambleFrame = requestAnimationFrame(tick);
+        } else {
+          renderColoredPassword(targetPassword);
+        }
+      }
+
+      scrambleFrame = requestAnimationFrame(tick);
+    }
+
+    function generatePassword({ animate = true } = {}) {
+      const { selectedSets, allowedChars } = getActiveSets();
+      if (!allowedChars) return;
+
+      const length = parseInt(lengthRange.value, 10);
+      const password = [];
+
+      // Guarantee at least one character from each enabled set
+      selectedSets.forEach((set) => {
+        if (password.length < length) {
+          password.push(set[secureRandomInt(set.length)]);
+        }
+      });
+
+      // Fill remaining slots from the combined character pool
+      for (let i = password.length; i < length; i++) {
+        password.push(allowedChars[secureRandomInt(allowedChars.length)]);
+      }
+
+      // Fisher-Yates shuffle with cryptographic randomness
+      for (let i = password.length - 1; i > 0; i--) {
+        const j = secureRandomInt(i + 1);
+        [password[i], password[j]] = [password[j], password[i]];
+      }
+
+      currentPassword = password.join('');
+      updateStrengthMeter(length, allowedChars.length);
+
+      if (animate) {
+        animatePasswordReveal(currentPassword, allowedChars);
+      } else {
+        renderColoredPassword(currentPassword);
+      }
+    }
+
+    function setCopySuccessState() {
+      clearTimeout(copyTimer);
+      copyBtn.classList.add('copied');
+      copyIcon.innerHTML = CHECK_SVG;
+      copyLabel.textContent = 'Copied!';
+
+      copyTimer = setTimeout(() => {
+        copyBtn.classList.remove('copied');
+        copyIcon.innerHTML = COPY_SVG;
+        copyLabel.textContent = 'Copy';
+      }, 1800);
+    }
+
+    async function copyToClipboard() {
+      if (!currentPassword) return;
+
+      try {
+        await navigator.clipboard.writeText(currentPassword);
+        setCopySuccessState();
+      } catch {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = currentPassword;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        setCopySuccessState();
+      }
+    }
+
+    function triggerRefreshAnimation() {
+      refreshBtn.classList.remove('spinning');
+      void refreshBtn.offsetWidth;
+      refreshBtn.classList.add('spinning');
+    }
+
+    // Event Listeners
+    lengthRange.addEventListener('input', () => {
+      syncRangeVisuals();
+      generatePassword({ animate: false });
+    });
+
+    presetPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        lengthRange.value = pill.dataset.length;
+        syncRangeVisuals();
+        generatePassword({ animate: true });
+      });
+    });
+
+    charsetToggles.forEach((toggle) => {
+      toggle.addEventListener('change', (e) => {
+        const activeCount = charsetToggles.filter((t) => t.checked).length;
+        if (activeCount === 0) {
+          e.target.checked = true;
+          const card = e.target.closest('.option-card');
+          if (card) {
+            card.classList.remove('shake');
+            void card.offsetWidth;
+            card.classList.add('shake');
+          }
+          showToast('At least one character type must remain enabled.');
+          return;
+        }
+        syncOptionCardStates();
+        generatePassword({ animate: true });
+      });
+    });
+
+    ambiguousSwitch.addEventListener('change', () => {
+      generatePassword({ animate: true });
+    });
+
+    generateBtn.addEventListener('click', () => {
+      triggerRefreshAnimation();
+      generatePassword({ animate: true });
+    });
+
+    refreshBtn.addEventListener('click', () => {
+      triggerRefreshAnimation();
+      generatePassword({ animate: true });
+    });
+
+    copyBtn.addEventListener('click', copyToClipboard);
+    outputDisplay.addEventListener('click', copyToClipboard);
+    outputDisplay.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        copyToClipboard();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (key === 'g') {
+        triggerRefreshAnimation();
+        generatePassword({ animate: true });
+      } else if (key === 'c') {
+        const selection = window.getSelection()?.toString();
+        if (!selection) {
+          copyToClipboard();
+        }
+      }
+    });
+
+    // Initialize UI
+    syncRangeVisuals();
+    syncOptionCardStates();
+    generatePassword({ animate: false });
+  </script>
+</body>
+</html>
